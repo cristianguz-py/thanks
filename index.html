@@ -124,6 +124,7 @@ footer{text-align:center;padding:70px 20px 90px;font-family:var(--serif);font-st
     <div><h2>El muro de cartas</h2><p class="lead" style="margin:0">Las más recientes primero. Toque un sobre para abrirlo.</p></div>
     <span class="count" id="count" aria-live="polite">0 cartas</span>
   </div>
+  <p class="err" id="wall-status" role="status" hidden></p>
   <ul class="wall" id="wall"></ul>
 </section>
 </div>
@@ -135,13 +136,11 @@ footer{text-align:center;padding:70px 20px 90px;font-family:var(--serif);font-st
 <div class="demo" id="demo" hidden>Modo demo: las cartas se guardan solo en este navegador</div>
 
 <script>
-/* ============ CONFIGURACIÓN DEL MURO COMPARTIDO ============
-   Para que las cartas se vean en todos los dispositivos, pegue aquí la URL de su servicio
-   (campo exacto: CONFIG.ENDPOINT). Contrato esperado:
-   GET  ENDPOINT        -> JSON: [{id, name, text, ts}, ...]   (o {letters:[...]})
-   POST ENDPOINT        -> cuerpo JSON {id, name, text, ts}; responde 2xx
-   Si queda vacío, la página funciona en modo demo con localStorage. */
-const CONFIG = { ENDPOINT: "", TOKEN: "" };
+/* Supabase Data API. Esta clave publicable está limitada por los permisos de la tabla. */
+const CONFIG = {
+  ENDPOINT: "https://odarmemwwfklgcpptrrl.supabase.co/rest/v1/cartas",
+  PUBLISHABLE_KEY: "sb_publishable_echet6yF3iKFB4oMoZYL6A_FXiYEvov"
+};
 
 document.documentElement.classList.add("js");
 const $ = s => document.querySelector(s);
@@ -241,20 +240,81 @@ setTimeout(()=>document.querySelectorAll(".rv").forEach(e=>e.classList.add("in")
 
 /* ---------- Almacenamiento ---------- */
 const shared=()=>!!CONFIG.ENDPOINT;
-const hdrs=()=>Object.assign({"Content-Type":"application/json"},CONFIG.TOKEN?{Authorization:"Bearer "+CONFIG.TOKEN}:{});
-function localGet(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
-async function load(){
-  let real=[];
-  if(shared()){
-    try{const r=await fetch(CONFIG.ENDPOINT,{headers:hdrs()});if(!r.ok)throw 0;const j=await r.json();real=Array.isArray(j)?j:(j.letters||[])}
-    catch(e){toast("No se pudieron leer las cartas compartidas. Mostrando las de este navegador.");real=localGet()}
-  }else real=localGet();
-  letters=real.filter(l=>l&&l.text).concat(SAMPLES);
-  letters.sort((a,b)=>b.ts-a.ts);
+const wallStatus = $("#wall-status");
+const apiColumns = "id,autor,mensaje,creada_en";
+const byNewest = (a, b) => b.ts - a.ts;
+
+function localGet() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
 }
-async function persist(l){
-  if(shared()){const r=await fetch(CONFIG.ENDPOINT,{method:"POST",headers:hdrs(),body:JSON.stringify({id:l.id,name:l.name,text:l.text,ts:l.ts})});if(!r.ok)throw new Error("http "+r.status)}
-  else{const a=localGet();a.push(l);localStorage.setItem(KEY,JSON.stringify(a))}
+
+function asLetter(row) {
+  return {
+    id: row.id,
+    name: row.autor,
+    text: row.mensaje,
+    ts: Date.parse(row.creada_en)
+  };
+}
+
+function showWallStatus(message) {
+  wallStatus.textContent = message;
+  wallStatus.hidden = !message;
+}
+
+async function load() {
+  if (!shared()) {
+    letters = localGet().filter(l => l && l.text).concat(SAMPLES).sort(byNewest);
+    return;
+  }
+
+  showWallStatus("Cargando las cartas de la ficha…");
+  try {
+    const url = new URL(CONFIG.ENDPOINT);
+    url.search = new URLSearchParams({ select: apiColumns, order: "creada_en.desc,id.desc" });
+    const response = await fetch(url, {
+      headers: { apikey: CONFIG.PUBLISHABLE_KEY },
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+
+    const saved = (await response.json()).map(asLetter);
+    const byId = new Map([...saved, ...letters].map(letter => [letter.id, letter]));
+    letters = [...byId.values()].sort(byNewest);
+    showWallStatus("");
+  } catch (error) {
+    console.error("Error al leer las cartas:", error);
+    showWallStatus("No se pudieron cargar las cartas compartidas. Recargue la página para reintentar.");
+  }
+}
+
+async function persist(letter) {
+  if (!shared()) {
+    const saved = localGet();
+    saved.push(letter);
+    localStorage.setItem(KEY, JSON.stringify(saved));
+    return letter;
+  }
+
+  const url = new URL(CONFIG.ENDPOINT);
+  url.searchParams.set("select", apiColumns);
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      apikey: CONFIG.PUBLISHABLE_KEY,
+      "Content-Type": "application/json",
+      Prefer: "return=representation"
+    },
+    body: JSON.stringify({ autor: letter.name, mensaje: letter.text })
+  });
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  const [saved] = await response.json();
+  return asLetter(saved);
 }
 
 /* ---------- Muro ---------- */
@@ -262,8 +322,8 @@ const wall=$("#wall");let lastFocus=null;
 function render(freshId){
   wall.textContent="";
   const real=letters.filter(l=>!l.sample).length;
-  $("#count").textContent=real===1?"1 carta":real+" cartas";
-  if(!real){const e=document.createElement("li");e.className="empty";e.textContent="Todavía no hay cartas de la ficha. La primera puede ser la suya: escriba arriba lo que quiera decirle al profe.";wall.appendChild(e)}
+  $("#count").textContent=wallStatus.hidden||real ? (real===1?"1 carta":real+" cartas") : "—";
+  if(!real&&wallStatus.hidden){const e=document.createElement("li");e.className="empty";e.textContent="Todavía no hay cartas de la ficha. La primera puede ser la suya: escriba arriba lo que quiera decirle al profe.";wall.appendChild(e)}
   letters.forEach((l,i)=>{
     const li=document.createElement("li");
     const b=document.createElement("button");b.type="button";b.className="env rv";b.style.setProperty("--d",Math.min(i,8)*.07+"s");
@@ -309,15 +369,17 @@ $("#prevBtn").addEventListener("click",()=>{
 });
 $("#form").addEventListener("submit",async e=>{
   e.preventDefault();if(!check())return;
-  const btn=$("#saveBtn");btn.disabled=true;btn.textContent="Guardando…";
+  const btn=$("#saveBtn");if(btn.disabled)return;err.textContent="";btn.disabled=true;btn.textContent="Guardando…";
   const l={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:sel.value,text:msg.value.trim(),ts:Date.now()};
   try{
-    await persist(l);
-    letters.unshift(l);letters.sort((a,b)=>b.ts-a.ts);
+    const saved=await persist(l);
+    if(!letters.some(letter=>letter.id===saved.id))letters.unshift(saved);
+    letters.sort(byNewest);
     msg.value="";sel.value="";$("#cnt").textContent="0 / 1.500";$("#preview").innerHTML='<p class="muted" style="margin:0">Carta guardada. Búsquela en el muro.</p>';
-    render(l.id);confetti();toast("Carta guardada. Gracias por escribirle al profe.");
+    render(saved.id);confetti();toast("Carta guardada. Gracias por escribirle al profe.");
     $("#muro").scrollIntoView({behavior:reduce?"auto":"smooth"});
-  }catch(x){
+  }catch(error){
+    console.error("Error al guardar la carta:", error);
     err.textContent="No se pudo guardar la carta. Su texto sigue aquí: revise la conexión y pulse «Guardar carta» otra vez.";
     btn.textContent="Reintentar guardado";btn.disabled=false;return;
   }
