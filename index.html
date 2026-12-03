@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gracias, profe Emiro</title>
+<style>
+:root{--night:#050A1C;--deep:#0A1330;--panel:#0D1A3F;--electric:#2F6BFF;--cyan:#22D3EE;--ink:#E6EFFF;--mute:#8FA3CC;--line:#1B2C5E;--serif:Georgia,"Times New Roman",serif;--mono:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--night);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:hidden}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main,footer{position:relative;z-index:1}
+a,button,select,textarea{font:inherit}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.hero{min-height:100svh;display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center;padding:56px 0}
+.sign{font-family:var(--mono);color:var(--cyan);font-size:.9rem;margin:0 0 18px}
+h1{font-family:var(--serif);font-weight:700;font-size:clamp(2.8rem,7.4vw,5.6rem);line-height:1.02;margin:0 0 26px;letter-spacing:-.02em}
+.dedic{font-family:var(--serif);font-size:1.2rem;line-height:1.75;color:#CFE0FF;border-left:3px solid var(--electric);padding-left:20px;margin:0 0 32px;max-width:34em}
+.btns{display:flex;flex-wrap:wrap;gap:14px}
+.btn{display:inline-block;border:1px solid var(--electric);background:var(--electric);color:#fff;padding:13px 24px;border-radius:10px;text-decoration:none;cursor:pointer;font-weight:600;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px -8px var(--electric)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--cyan);box-shadow:none}
+.btn[disabled]{opacity:.5;cursor:wait}
+.editor{background:linear-gradient(180deg,#0C1840,#08112C);border:1px solid var(--line);border-radius:14px;box-shadow:0 30px 80px -30px rgba(47,107,255,.55);overflow:hidden}
+.bar{display:flex;gap:7px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.78rem;color:var(--mute)}
+.bar i{width:11px;height:11px;border-radius:50%;background:#26407F}
+.bar span{margin-left:8px}
+pre{margin:0;padding:16px 0;font:14px/1.75 var(--mono);min-height:20.5em;overflow-x:auto}
+.ln{display:flex;white-space:pre}
+.ln b{flex:0 0 3em;text-align:right;padding-right:1.2em;color:#3A5496;font-weight:400;user-select:none}
+.k{color:#7AA2FF}.s{color:#5EEAD4}.f{color:#67E8F9}.c{color:#5B739F;font-style:italic}.n{color:#C4B5FD}.p{color:#E6EFFF}
+.cur{display:inline-block;width:.6em;height:1.15em;background:var(--cyan);vertical-align:text-bottom;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.out{color:var(--cyan)}
+section{padding:80px 0}
+h2{font-family:var(--serif);font-size:clamp(1.9rem,4vw,2.8rem);margin:0 0 10px;line-height:1.15}
+.lead{color:var(--mute);margin:0 0 34px;max-width:36em}
+.card{background:rgba(13,26,63,.78);border:1px solid var(--line);border-radius:16px;padding:28px;backdrop-filter:blur(6px)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+label{display:block;font-weight:600;margin:0 0 8px}
+select,textarea{width:100%;background:var(--night);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+textarea{min-height:190px;resize:vertical;font-family:var(--serif);font-size:1.08rem;line-height:1.65}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 18px;color:var(--mute);font-size:.88rem}
+.err{color:#FFB4C0;font-size:.92rem;min-height:1.4em;margin:0 0 12px}
+.preview{border:1px dashed var(--electric);border-radius:14px;padding:22px;min-height:120px;background:rgba(5,10,28,.6)}
+.preview .t,.letter .t{font-family:var(--serif);font-size:1.12rem;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.preview .by,.letter .by{font-family:var(--serif);font-style:italic;color:var(--cyan);margin:14px 0 0}
+.muted{color:var(--mute)}
+.wallhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px;margin-bottom:28px}
+.count{font-family:var(--mono);color:var(--cyan);border:1px solid var(--line);border-radius:999px;padding:6px 16px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;list-style:none;margin:0;padding:0}
+.env{width:100%;text-align:left;cursor:pointer;color:inherit;background:linear-gradient(160deg,#10224F,#0A1534);border:1px solid var(--line);border-radius:14px;padding:0;position:relative;overflow:hidden;transition:transform .25s,border-color .25s}
+.env:hover{transform:translateY(-4px);border-color:var(--cyan)}
+.env .flap{height:74px;background:linear-gradient(160deg,#1A3578,#12275C);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .45s}
+.env.open .flap{transform:rotateX(180deg)}
+.env .body{padding:6px 20px 20px}
+.env .who{font-family:var(--serif);font-size:1.2rem;margin:0}
+.env .hint{font-size:.85rem;color:var(--mute);margin:4px 0 0}
+.tag{display:inline-block;font-size:.72rem;font-family:var(--mono);color:var(--night);background:var(--cyan);border-radius:6px;padding:1px 8px;margin-top:8px}
+.empty{border:1px dashed var(--line);border-radius:14px;padding:36px;text-align:center;color:var(--mute);font-family:var(--serif);font-size:1.15rem}
+dialog{border:1px solid var(--cyan);border-radius:18px;background:var(--deep);color:var(--ink);padding:0;width:min(640px,92vw);max-height:86vh;box-shadow:0 40px 120px -20px rgba(34,211,238,.4)}
+dialog::backdrop{background:rgba(2,5,16,.78)}
+dialog[open]{animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.96)}}
+.letter{padding:30px;overflow:auto;max-height:86vh}
+.letter .close{float:right;margin:0 0 10px 12px}
+.demo{position:fixed;left:14px;bottom:14px;z-index:5;font-size:.78rem;color:var(--mute);background:rgba(10,19,48,.9);border:1px solid var(--line);border-radius:999px;padding:5px 14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;z-index:20;background:var(--panel);border:1px solid var(--cyan);border-radius:12px;padding:12px 20px;transition:transform .35s,opacity .35s;max-width:92vw;text-align:center}
+.toast.on{transform:translate(-50%,0);opacity:1}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
+footer{text-align:center;padding:70px 20px 90px;font-family:var(--serif);font-style:italic;font-size:1.5rem;color:#CFE0FF}
+.js .rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease;transition-delay:var(--d,0s)}
+.js .rv.in{opacity:1;transform:none}
+.fresh{animation:fresh .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes fresh{from{opacity:0;transform:translateY(-24px) scale(.92)}}
+@media(max-width:860px){.hero{grid-template-columns:1fr;min-height:0;gap:36px;padding:40px 0}.grid2{grid-template-columns:1fr}body{font-size:16px}pre{font-size:12.5px}section{padding:56px 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<main>
+<div class="wrap">
+<header class="hero">
+  <div>
+    <p class="sign">Programación de Software · Ficha 3410082</p>
+    <h1>Gracias, profe Emiro.</h1>
+    <p class="dedic">«Profe Emiro, quisimos usar lo que usted nos enseñó para hacerle un regalo. Gracias por la paciencia cada vez que el código no corría y por acompañarnos hasta que pudimos resolverlo por nuestra cuenta. Aquí le dejamos un recuerdo de la ficha 3410082, escrito por nosotros».</p>
+    <div class="btns"><a class="btn" href="#escribir">Escribir mi carta</a><a class="btn ghost" href="#muro">Leer las cartas</a></div>
+  </div>
+  <div class="editor" role="img" aria-label="Editor de código que escribe una ruta de Django y un mensaje de gratitud">
+    <div class="bar"><i></i><i></i><i></i><span>urls.py</span></div>
+    <pre id="code" aria-hidden="true"></pre>
+  </div>
+</header>
+
+<section id="escribir">
+  <h2 class="rv">Escriba su carta</h2>
+  <p class="lead rv" style="--d:.08s">Elija su firma, escriba lo que quiera decirle al profe y vea cómo quedará antes de guardarla.</p>
+  <div class="grid2">
+    <form id="form" class="card rv" style="--d:.16s" novalidate>
+      <label for="who">Su firma</label>
+      <select id="who" required></select>
+      <div style="height:18px"></div>
+      <label for="msg">Su mensaje</label>
+      <textarea id="msg" maxlength="1500" placeholder="Profe, quiero contarle que…"></textarea>
+      <div class="row"><span id="cnt">0 / 1.500</span><span>Puede usar saltos de línea.</span></div>
+      <p class="err" id="err" role="alert"></p>
+      <div class="btns"><button type="button" class="btn ghost" id="prevBtn">Previsualizar</button><button type="submit" class="btn" id="saveBtn">Guardar carta</button></div>
+    </form>
+    <div class="card rv" style="--d:.24s">
+      <p class="sign" style="margin-bottom:12px">Así quedará</p>
+      <div class="preview" id="preview" aria-live="polite"><p class="muted" style="margin:0">Aquí verá su carta cuando pulse «Previsualizar».</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="muro">
+  <div class="wallhead rv">
+    <div><h2>El muro de cartas</h2><p class="lead" style="margin:0">Las más recientes primero. Toque un sobre para abrirlo.</p></div>
+    <span class="count" id="count" aria-live="polite">0 cartas</span>
+  </div>
+  <ul class="wall" id="wall"></ul>
+</section>
+</div>
+</main>
+<footer><p style="margin:0">Con cariño, la ficha 3410082</p></footer>
+
+<dialog id="dlg" aria-labelledby="dwho"><div class="letter"><button class="btn ghost close" id="dclose" type="button">Cerrar</button><p class="t" id="dtext"></p><p class="by" id="dwho"></p></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+<div class="demo" id="demo" hidden>Modo demo: las cartas se guardan solo en este navegador</div>
+
+<script>
+/* ============ CONFIGURACIÓN DEL MURO COMPARTIDO ============
+   Para que las cartas se vean en todos los dispositivos, pegue aquí la URL de su servicio
+   (campo exacto: CONFIG.ENDPOINT). Contrato esperado:
+   GET  ENDPOINT        -> JSON: [{id, name, text, ts}, ...]   (o {letters:[...]})
+   POST ENDPOINT        -> cuerpo JSON {id, name, text, ts}; responde 2xx
+   Si queda vacío, la página funciona en modo demo con localStorage. */
+const CONFIG = { ENDPOINT: "", TOKEN: "" };
+
+document.documentElement.classList.add("js");
+const $ = s => document.querySelector(s);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const mobile = matchMedia("(max-width: 860px)").matches;
+const NAMES = ["Moisés","Ostwald","Ernesto N.","Ernesto D.","Jorge","Abner","Juan David","Esteban","Said","Carlos","Cristian","Sergio","Luis A.","Wilfrido","Brayam","Johan","Juner","Luis J.","Milagros","Ronald","Yeidis"];
+const KEY = "gracias-profe-emiro-v1";
+const SAMPLES = [
+  {id:"ej1",name:"Un aprendiz de ejemplo",text:"Profe, esta es una carta de ejemplo para mostrar cómo se verá el muro. Las cartas reales las escriben los aprendices de la ficha.",ts:1,sample:true},
+  {id:"ej2",name:"Otra firma de ejemplo",text:"Otra carta de ejemplo.\nPuede tener saltos de línea y se muestra como texto plano.",ts:0,sample:true}
+];
+let letters = [];
+
+/* ---------- Selector ---------- */
+const sel = $("#who");
+sel.add(new Option("Elija su firma…", ""));
+NAMES.forEach(n => sel.add(new Option(n, n)));
+
+/* ---------- Editor animado ---------- */
+const LINES = [
+  [["k","from "],["p","django.urls "],["k","import "],["f","path"]],
+  [["k","from "],["p",". "],["k","import "],["p","views"]],
+  [],
+  [["c","# lo que aprendimos en clase"]],
+  [["p","urlpatterns = ["]],
+  [["p","    "],["f","path"],["p","("],["s",'"cartas/"'],["p",", views.muro, "],["n","name"],["p","="],["s",'"muro"'],["p","),"]],
+  [["p","]"]]
+];
+const code = $("#code");
+function ln(i){const d=document.createElement("div");d.className="ln";const b=document.createElement("b");b.textContent=i+1;const t=document.createElement("span");d.append(b,t);code.appendChild(d);return t}
+function span(parent,cls,txt){const s=document.createElement("span");s.className=cls;s.textContent=txt;parent.appendChild(s);return s}
+function typeCode(){
+  const cur=document.createElement("span");cur.className="cur";
+  if(reduce){LINES.forEach((l,i)=>{const t=ln(i);l.forEach(([c,x])=>span(t,c,x))});finish(code.children.length);return}
+  let li=0;
+  (function nextLine(){
+    if(li>=LINES.length){return finish(li)}
+    const t=ln(li);t.appendChild(cur);const toks=LINES[li++];
+    let ti=0,ci=0,cs=null;
+    (function ch(){
+      if(ti>=toks.length){return setTimeout(nextLine,toks.length?160:60)}
+      const [c,x]=toks[ti];
+      if(!cs){cs=document.createElement("span");cs.className=c;t.insertBefore(cs,cur)}
+      cs.textContent=x.slice(0,++ci);
+      if(ci>=x.length){ti++;ci=0;cs=null}
+      setTimeout(ch,26+Math.random()*30);
+    })();
+  })();
+  function finish(n){
+    const d=document.createElement("div");d.className="ln";
+    const b=document.createElement("b");b.textContent=n+1;
+    const t=document.createElement("span");t.className="out";d.append(b,t);code.appendChild(d);
+    const msg=">>> Gracias por enseñarnos, profe Emiro.";
+    if(reduce){t.textContent=msg;return}
+    t.appendChild(cur);let k=0;
+    (function w(){const s=msg.slice(0,++k);t.firstChild&&t.firstChild!==cur?t.firstChild.nodeValue=s:t.insertBefore(document.createTextNode(s),cur);if(k<msg.length)setTimeout(w,34)})();
+  }
+}
+
+/* ---------- Fondo Canvas ---------- */
+(function(){
+  const cv=$("#bg"),cx=cv.getContext("2d");
+  let W,H,gap=mobile?56:42,pts=[],mx=-999,my=-999,run=true,raf;
+  function size(){const r=Math.min(devicePixelRatio||1,mobile?1:2);W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);
+    pts=[];for(let y=0;y<=H+gap;y+=gap)for(let x=0;x<=W+gap;x+=gap)pts.push({x,y,p:Math.random()*6.28})}
+  size();addEventListener("resize",size);
+  if(!mobile)addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY},{passive:true});
+  function draw(t){
+    cx.clearRect(0,0,W,H);
+    cx.fillStyle="#050A1C";cx.fillRect(0,0,W,H);
+    cx.strokeStyle="rgba(47,107,255,.13)";cx.lineWidth=1;cx.beginPath();
+    for(let x=0;x<=W+gap;x+=gap){cx.moveTo(x+.5,0);cx.lineTo(x+.5,H)}
+    for(let y=0;y<=H+gap;y+=gap){cx.moveTo(0,y+.5);cx.lineTo(W,y+.5)}
+    cx.stroke();
+    for(const p of pts){
+      const dx=p.x-mx,dy=p.y-my,d=Math.sqrt(dx*dx+dy*dy),near=d<170?1-d/170:0;
+      const base=reduce?.35:.3+.25*Math.sin(t/900+p.p);
+      const a=Math.min(1,base+near*.8);
+      cx.fillStyle=near>.05?"rgba(34,211,238,"+a+")":"rgba(90,140,255,"+a*.7+")";
+      cx.beginPath();cx.arc(p.x-dx*near*.05,p.y-dy*near*.05,1.4+near*2.6,0,6.283);cx.fill();
+    }
+    if(run&&!reduce)raf=requestAnimationFrame(draw);
+  }
+  draw(0);
+  document.addEventListener("visibilitychange",()=>{run=!document.hidden;cancelAnimationFrame(raf);if(run&&!reduce)raf=requestAnimationFrame(draw)});
+})();
+
+/* ---------- Aparición al hacer scroll ---------- */
+let io=null;
+function reveal(root){
+  const els=(root||document).querySelectorAll(".rv:not(.in)");
+  if(!("IntersectionObserver" in window)){els.forEach(e=>e.classList.add("in"));return}
+  io=io||new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+  els.forEach(e=>io.observe(e));
+}
+setTimeout(()=>document.querySelectorAll(".rv").forEach(e=>e.classList.add("in")),6000); // respaldo si algo falla
+
+/* ---------- Almacenamiento ---------- */
+const shared=()=>!!CONFIG.ENDPOINT;
+const hdrs=()=>Object.assign({"Content-Type":"application/json"},CONFIG.TOKEN?{Authorization:"Bearer "+CONFIG.TOKEN}:{});
+function localGet(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+async function load(){
+  let real=[];
+  if(shared()){
+    try{const r=await fetch(CONFIG.ENDPOINT,{headers:hdrs()});if(!r.ok)throw 0;const j=await r.json();real=Array.isArray(j)?j:(j.letters||[])}
+    catch(e){toast("No se pudieron leer las cartas compartidas. Mostrando las de este navegador.");real=localGet()}
+  }else real=localGet();
+  letters=real.filter(l=>l&&l.text).concat(SAMPLES);
+  letters.sort((a,b)=>b.ts-a.ts);
+}
+async function persist(l){
+  if(shared()){const r=await fetch(CONFIG.ENDPOINT,{method:"POST",headers:hdrs(),body:JSON.stringify({id:l.id,name:l.name,text:l.text,ts:l.ts})});if(!r.ok)throw new Error("http "+r.status)}
+  else{const a=localGet();a.push(l);localStorage.setItem(KEY,JSON.stringify(a))}
+}
+
+/* ---------- Muro ---------- */
+const wall=$("#wall");let lastFocus=null;
+function render(freshId){
+  wall.textContent="";
+  const real=letters.filter(l=>!l.sample).length;
+  $("#count").textContent=real===1?"1 carta":real+" cartas";
+  if(!real){const e=document.createElement("li");e.className="empty";e.textContent="Todavía no hay cartas de la ficha. La primera puede ser la suya: escriba arriba lo que quiera decirle al profe.";wall.appendChild(e)}
+  letters.forEach((l,i)=>{
+    const li=document.createElement("li");
+    const b=document.createElement("button");b.type="button";b.className="env rv";b.style.setProperty("--d",Math.min(i,8)*.07+"s");
+    b.setAttribute("aria-haspopup","dialog");
+    const f=document.createElement("div");f.className="flap";
+    const bd=document.createElement("div");bd.className="body";
+    const w=document.createElement("p");w.className="who";w.textContent=l.name;
+    const h=document.createElement("p");h.className="hint";h.textContent="Toque para abrir la carta";
+    bd.append(w,h);
+    if(l.sample){const t=document.createElement("span");t.className="tag";t.textContent="Ejemplo";bd.appendChild(t)}
+    b.append(f,bd);
+    if(l.id===freshId)b.classList.add("fresh");
+    b.addEventListener("click",()=>openLetter(l,b));
+    li.appendChild(b);wall.appendChild(li);
+  });
+  reveal(wall);
+}
+const dlg=$("#dlg");
+function openLetter(l,btn){
+  lastFocus=btn;btn.classList.add("open");
+  setTimeout(()=>{$("#dtext").textContent=l.text;$("#dwho").textContent="— "+l.name+(l.sample?" (carta de ejemplo)":"");
+    if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","");$("#dclose").focus()},reduce?0:380);
+}
+function closeLetter(){if(dlg.close)dlg.close();else dlg.removeAttribute("open")}
+$("#dclose").addEventListener("click",closeLetter);
+dlg.addEventListener("click",e=>{if(e.target===dlg)closeLetter()});
+dlg.addEventListener("close",()=>{if(lastFocus){lastFocus.classList.remove("open");lastFocus.focus()}});
+
+/* ---------- Formulario ---------- */
+const msg=$("#msg"),err=$("#err");
+msg.addEventListener("input",()=>{$("#cnt").textContent=msg.value.length.toLocaleString("es-CO")+" / 1.500";err.textContent=""});
+function check(){
+  if(!sel.value){err.textContent="Elija su firma en la lista.";sel.focus();return false}
+  if(!msg.value.trim()){err.textContent="Escriba su mensaje antes de continuar.";msg.focus();return false}
+  return true;
+}
+$("#prevBtn").addEventListener("click",()=>{
+  if(!check())return;
+  const p=$("#preview");p.textContent="";
+  const t=document.createElement("p");t.className="t";t.textContent=msg.value.trim();
+  const b=document.createElement("p");b.className="by";b.textContent="— "+sel.value;
+  p.append(t,b);
+});
+$("#form").addEventListener("submit",async e=>{
+  e.preventDefault();if(!check())return;
+  const btn=$("#saveBtn");btn.disabled=true;btn.textContent="Guardando…";
+  const l={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:sel.value,text:msg.value.trim(),ts:Date.now()};
+  try{
+    await persist(l);
+    letters.unshift(l);letters.sort((a,b)=>b.ts-a.ts);
+    msg.value="";sel.value="";$("#cnt").textContent="0 / 1.500";$("#preview").innerHTML='<p class="muted" style="margin:0">Carta guardada. Búsquela en el muro.</p>';
+    render(l.id);confetti();toast("Carta guardada. Gracias por escribirle al profe.");
+    $("#muro").scrollIntoView({behavior:reduce?"auto":"smooth"});
+  }catch(x){
+    err.textContent="No se pudo guardar la carta. Su texto sigue aquí: revise la conexión y pulse «Guardar carta» otra vez.";
+    btn.textContent="Reintentar guardado";btn.disabled=false;return;
+  }
+  btn.disabled=false;btn.textContent="Guardar carta";
+});
+
+/* ---------- Aviso y confeti ---------- */
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),4200)}
+function confetti(){
+  if(reduce)return;
+  const cv=$("#fx"),cx=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;
+  const cols=["#2F6BFF","#22D3EE","#7AA2FF","#67E8F9","#E6EFFF"];
+  const ps=Array.from({length:mobile?60:110},()=>({x:innerWidth/2,y:innerHeight*.7,vx:(Math.random()-.5)*14,vy:-Math.random()*15-4,s:4+Math.random()*6,r:Math.random()*6,c:cols[Math.random()*5|0]}));
+  let f=0;(function step(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{p.vy+=.38;p.x+=p.vx;p.y+=p.vy;p.r+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.globalAlpha=Math.max(0,1-f/90);cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});
+    if(++f<95)requestAnimationFrame(step);else cx.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+
+/* ---------- Inicio ---------- */
+if(!shared())$("#demo").hidden=false;
+reveal();
+typeCode();
+load().then(()=>render());
+</script>
+</body>
+</html>
